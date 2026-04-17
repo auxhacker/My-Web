@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kigali Student Transport – Pelé Stadium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  min-height: 100vh;
+  background: #0a1628;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* ── ANIMATED BACKGROUND ── */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,158,96,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,80,200,0.2) 0%, transparent 55%),
+    radial-gradient(ellipse at 60% 80%, rgba(0,158,96,0.15) 0%, transparent 50%),
+    linear-gradient(135deg, #0a1628 0%, #0d2040 50%, #0a1628 100%);
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+  0%   { filter: brightness(1); }
+  100% { filter: brightness(1.15); }
+}
+
+/* Stadium silhouette */
+.bg::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 220px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 220'%3E%3Cpath d='M0,220 L0,160 Q50,130 100,140 L150,120 Q200,90 250,95 L280,80 Q320,60 360,65 L380,50 Q420,30 460,35 L500,25 Q560,10 600,15 Q640,10 700,25 L740,35 Q780,30 820,50 L840,65 Q880,60 920,80 L950,95 Q1000,90 1050,120 L1100,140 Q1150,130 1200,160 L1200,220 Z' fill='rgba(0,20,50,0.7)'/%3E%3Crect x='540' y='0' width='120' height='30' rx='4' fill='rgba(0,20,50,0.5)'/%3E%3Crect x='570' y='-15' width='60' height='20' rx='3' fill='rgba(0,50,120,0.4)'/%3E%3C/svg%3E") no-repeat bottom center;
+  background-size: cover;
+  opacity: 0.9;
+}
+
+/* Floating particles */
+.particle {
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(0,158,96,0.3);
+  animation: float linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes float {
+  0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+/* ── LAYOUT ── */
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 480px;
+  animation: slideIn 0.4s ease;
+}
+.screen.active { display: block; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARD ── */
+.card {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+/* ── HEADER ── */
+.logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.logo-icon {
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #009E60, #00c47a);
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 24px rgba(0,158,96,0.4);
+}
+.logo h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+.logo p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  margin-top: 4px;
+}
+
+/* ── ROUTE BADGE ── */
+.route-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0,158,96,0.15);
+  border: 1px solid rgba(0,158,96,0.3);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.85);
+}
+.route-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00c47a;
+  flex-shrink: 0;
+}
+.route-badge .arrow { color: rgba(255,255,255,0.4); font-size: 16px; }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 12px;
+}
+
+/* ── TICKET CARDS ── */
+.ticket-grid { display: flex; flex-direction: column; gap: 12px; }
+
+.ticket {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: left;
+}
+.ticket:hover {
+  background: rgba(0,158,96,0.18);
+  border-color: rgba(0,158,96,0.5);
+  transform: translateX(4px);
+}
+.ticket-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.ticket.basic .ticket-icon   { background: rgba(100,150,255,0.2); }
+.ticket.standard .ticket-icon { background: rgba(0,158,96,0.2); }
+.ticket.premium .ticket-icon  { background: rgba(255,180,0,0.2); }
+
+.ticket-info { flex: 1; }
+.ticket-name { font-size: 15px; font-weight: 600; color: #fff; }
+.ticket-desc { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.ticket-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #00c47a;
+  white-space: nowrap;
+}
+
+/* ── FORM ── */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.field input, .field select {
+  width: 100%;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.field input::placeholder { color: rgba(255,255,255,0.3); }
+.field input:focus, .field select:focus {
+  border-color: rgba(0,158,96,0.6);
+  background: rgba(0,158,96,0.08);
+}
+.field select option { background: #0d2040; color: #fff; }
+
+/* ── SUMMARY BOX ── */
+.summary {
+  background: rgba(0,158,96,0.1);
+  border: 1px solid rgba(0,158,96,0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 3px 0;
+  color: rgba(255,255,255,0.7);
+}
+.summary-row.total {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin-top: 8px;
+  padding-top: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+}
+.summary-row.total span:last-child { color: #00c47a; }
+
+/* ── BUTTON ── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #009E60, #00c47a);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px rgba(0,158,96,0.35);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,158,96,0.5);
+}
+.btn:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  padding: 10px;
+  margin-top: 10px;
+  box-shadow: none;
+}
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.06);
+  box-shadow: none;
+  transform: none;
+  color: #fff;
+}
+
+/* ── PROGRESS BAR ── */
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.progress-step {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.3s;
+}
+.progress-step.done  { background: rgba(0,196,122,0.5); }
+.progress-step.active { background: #00c47a; }
+
+/* ── CONFIRMATION ── */
+.confirm-icon {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #009E60, #00c47a);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 20px;
+  box-shadow: 0 0 0 12px rgba(0,158,96,0.15), 0 0 0 24px rgba(0,158,96,0.06);
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn {
+  0%   { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+.confirm-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.confirm-sub {
+  text-align: center;
+  color: rgba(255,255,255,0.5);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* ── PICKUP RESULT ── */
+.pickup-result {
+  background: rgba(0,158,96,0.12);
+  border: 1px solid rgba(0,158,96,0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+  display: none;
+}
+.pickup-result.show { display: block; }
+.pickup-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.pickup-dest {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+}
+.pickup-time {
+  margin-top: 10px;
+  font-size: 12px;
+  background: rgba(255,180,0,0.15);
+  border: 1px solid rgba(255,180,0,0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: rgba(255,220,100,0.9);
+}
+
+/* ── HEADING ── */
+.screen-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.screen-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 20px;
+}
+
+/* ── PAYMENT METHOD ── */
+.pay-methods { display: flex; gap: 10px; margin-bottom: 16px; }
+.pay-method {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 12px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+.pay-method.selected {
+  border-color: rgba(0,158,96,0.6);
+  background: rgba(0,158,96,0.15);
+  color: #fff;
+}
+.pay-method-icon { font-size: 22px; }
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 16px 0;
+}
+
+</style>
+</head>
+<body>
+
+<!-- Animated BG -->
+<div class="bg"></div>
+
+<!-- Floating Particles -->
+<script>
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random() * 8 + 4;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s`;
+    document.body.appendChild(p);
+  }
+</script>
+
+<div id="app">
+
+  <!-- ═══ WELCOME ═══ -->
+  <div class="screen active" id="s-welcome">
+    <div class="card">
+      <div class="logo">
+        <div class="logo-icon">🚌</div>
+        <h1>Student Transport</h1>
+        <p>Kigali boarding schools · Pelé Stadium</p>
+      </div>
+
+      <div class="route-badge">
+        <span class="dot"></span>
+        <span>Your School</span>
+        <span class="arrow">→</span>
+        <span>Pelé Stadium</span>
+        <span class="dot"></span>
+      </div>
+
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);text-align:center;margin-bottom:24px;line-height:1.6;">
+        Book your seat for the  transport day. Safe, affordable, and made for students across Kigali.
+      </p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;">
+        <div style="text-align:center;background:rgba(255,255,255,0.05);border-radius:10px;padding:12px 8px;">
+          <div style="font-size:20px;font-weight:700;color:#00c47a;">6</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;">Zones</div>
+        </div>
+        <div style="text-align:center;background:rgba(255,255,255,0.05);border-radius:10px;padding:12px 8px;">
+          <div style="font-size:20px;font-weight:700;color:#00c47a;">3</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;">Ticket types</div>
+        </div>
+        <div style="text-align:center;background:rgba(255,255,255,0.05);border-radius:10px;padding:12px 8px;">
+          <div style="font-size:20px;font-weight:700;color:#00c47a;">Safe</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;">Verified</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="goTo('s-tickets')">Book a Seat &nbsp;→</button>
+    </div>
+  </div>
+
+  <!-- ═══ TICKETS ═══ -->
+  <div class="screen" id="s-tickets">
+    <div class="card">
+      <div class="progress" id="prog-tickets">
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="screen-title">Choose your ticket</div>
+      <div class="screen-sub">Select the tier that fits your budget</div>
+
+      <div class="ticket-grid">
+
+        <div class="ticket basic" onclick="selectTicket(5000,'Basic','Shared minibus · Standard seat')">
+          <div class="ticket-icon">🎫</div>
+          <div class="ticket-info">
+            <div class="ticket-name">Basic</div>
+            <div class="ticket-desc">Shared minibus · Standard seat</div>
+          </div>
+          <div class="ticket-price">5,000 RWF</div>
+        </div>
+
+        <div class="ticket standard" onclick="selectTicket(10000,'Standard','Comfortable coach · Reserved seat')">
+          <div class="ticket-icon">⭐</div>
+          <div class="ticket-info">
+            <div class="ticket-name">Standard</div>
+            <div class="ticket-desc">Comfortable coach · Reserved seat</div>
+          </div>
+          <div class="ticket-price">10,000 RWF</div>
+        </div>
+
+        <div class="ticket premium" onclick="selectTicket(25000,'Premium','VIP coach · Priority boarding')">
+          <div class="ticket-icon">👑</div>
+          <div class="ticket-info">
+            <div class="ticket-name">Premium</div>
+            <div class="ticket-desc">VIP coach · Priority boarding</div>
+          </div>
+          <div class="ticket-price">25,000 RWF</div>
+        </div>
+
+      </div>
+
+      <button class="btn-ghost btn" onclick="goTo('s-welcome')" style="margin-top:14px;">← Back</button>
+    </div>
+  </div>
+
+  <!-- ═══ CHECKOUT ═══ -->
+  <div class="screen" id="s-checkout">
+    <div class="card">
+      <div class="progress">
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="screen-title">Your details</div>
+      <div class="screen-sub">We'll use this to send your ticket</div>
+
+      <div class="summary" id="summary-box">
+        <div class="summary-row"><span>Ticket type</span><span id="sum-type">—</span></div>
+        <div class="summary-row"><span>Description</span><span id="sum-desc">—</span></div>
+        <div class="summary-row total"><span>Total</span><span id="sum-total">—</span></div>
+      </div>
+
+      <div class="field">
+        <label>Full name</label>
+        <input id="inp-name" type="text" placeholder="e.g. Amina Uwase">
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input id="inp-email" type="email" placeholder="e.g. amina@school.rw">
+      </div>
+      <div class="field">
+        <label>Phone number</label>
+        <input id="inp-phone" type="tel" placeholder="e.g. 0788 123 456">
+      </div>
+
+      <button class="btn" onclick="goCheckout()">Continue to Payment →</button>
+      <button class="btn-ghost btn" onclick="goTo('s-tickets')">← Change ticket</button>
+    </div>
+  </div>
+
+  <!-- ═══ PAYMENT ═══ -->
+  <div class="screen" id="s-payment">
+    <div class="card">
+      <div class="progress">
+        <div class="progress-step done"></div>
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="screen-title">Payment</div>
+      <div class="screen-sub">Choose how you'd like to pay</div>
+
+      <div class="pay-methods">
+        <div class="pay-method selected" id="pm-momo" onclick="selectPay('momo')">
+          <span class="pay-method-icon">📱</span>
+          <span>MTN MoMo</span>
+        </div>
+        <div class="pay-method" id="pm-airtel" onclick="selectPay('airtel')">
+          <span class="pay-method-icon">📲</span>
+          <span>Airtel Money</span>
+        </div>
+        <div class="pay-method" id="pm-card" onclick="selectPay('card')">
+          <span class="pay-method-icon">💳</span>
+          <span>Card</span>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-row"><span>Passenger</span><span id="pay-name">—</span></div>
+        <div class="summary-row"><span>Ticket</span><span id="pay-type">—</span></div>
+        <div class="summary-row total"><span>Amount due</span><span id="pay-amount">—</span></div>
+      </div>
+
+      <div class="field" id="momo-field">
+        <label>MTN MoMo number</label>
+        <input type="tel" placeholder="078X XXX XXX" id="inp-momo">
+      </div>
+
+      <button class="btn" onclick="confirmPayment()">Pay Now 🔒</button>
+      <button class="btn-ghost btn" onclick="goTo('s-checkout')">← Back</button>
+    </div>
+  </div>
+
+  <!-- ═══ LOCATION ═══ -->
+  <div class="screen" id="s-location">
+    <div class="card">
+      <div class="progress">
+        <div class="progress-step done"></div>
+        <div class="progress-step done"></div>
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+      </div>
+
+      <div class="screen-title">Pickup point</div>
+      <div class="screen-sub">Select your area to find the nearest stop</div>
+
+      <div class="field">
+        <label>Your area in Kigali</label>
+        <select id="sel-area" onchange="findPickup()">
+          <option value="">— Select your area —</option>
+          <option value="Kimironko">Kimironko</option>
+          <option value="Remera">Remera</option>
+          <option value="Kicukiro">Kicukiro</option>
+          <option value="Nyamirambo">Nyamirambo</option>
+          <option value="Gisozi">Gisozi</option>
+          <option value="Kanombe">Kanombe</option>
+          <option value="Gikondo">Gikondo</option>
+          <option value="Kimisagara">Kimisagara</option>
+        </select>
+      </div>
+
+      <div class="pickup-result" id="pickup-result">
+        <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px;">Nearest pickup</div>
+        <div class="pickup-name" id="pickup-name"></div>
+        <div class="pickup-dest">→ Pelé Stadium (Nyamirambo)</div>
+        <div class="pickup-time" id="pickup-time"></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn" id="confirm-btn" onclick="goTo('s-confirm')" style="display:none;">
+          Confirm Booking ✓
+        </button>
+      </div>
+
+      <button class="btn-ghost btn" onclick="goTo('s-payment')" style="margin-top:10px;">← Back</button>
+    </div>
+  </div>
+
+  <!-- ═══ CONFIRM ═══ -->
+  <div class="screen" id="s-confirm">
+    <div class="card" style="text-align:center;">
+      <div class="confirm-icon">✓</div>
+      <div class="confirm-title">Booking Confirmed!</div>
+      <div class="confirm-sub">Your ticket has been sent to your email</div>
+
+      <div class="summary" style="text-align:left;margin-bottom:20px;">
+        <div class="summary-row"><span>Passenger</span><span id="conf-name">—</span></div>
+        <div class="summary-row"><span>Ticket</span><span id="conf-type">—</span></div>
+        <div class="summary-row"><span>Pickup point</span><span id="conf-pickup">—</span></div>
+        <div class="summary-row total"><span>Amount paid</span><span id="conf-amount">—</span></div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin-bottom:20px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;">Booking reference</div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:4px;color:#00c47a;" id="conf-ref">RWA-0000</div>
+      </div>
+
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;line-height:1.6;">
+        Please arrive at your pickup point <strong style="color:rgba(255,255,255,0.7);">30 minutes before departure</strong>. Bring this reference or your email confirmation.
+      </div>
+
+      <button class="btn" onclick="restart()">Book another ticket</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let state = { amount: 0, type: '', desc: '', name: '', email: '', phone: '', payMethod: 'momo', pickup: '' };
+
+const pickupData = {
+  Kimironko:   { stop: 'Kimironko Bus Park',       time: '07:00 AM · 35 min ride' },
+  Remera:      { stop: 'Remera Taxi Park',          time: '07:15 AM · 28 min ride' },
+  Kicukiro:    { stop: 'Kicukiro Centre Stop',      time: '07:10 AM · 22 min ride' },
+  Nyamirambo:  { stop: 'Nyamirambo Main Stop',      time: '07:30 AM · 5 min ride' },
+  Gisozi:      { stop: 'Gisozi Market Stop',        time: '06:55 AM · 40 min ride' },
+  Kanombe:     { stop: 'Kanombe Airport Bus Stop',  time: '06:50 AM · 45 min ride' },
+  Gikondo:     { stop: 'Gikondo Industrial Stop',   time: '07:20 AM · 18 min ride' },
+  Kimisagara:  { stop: 'Kimisagara Roundabout',     time: '07:25 AM · 12 min ride' }
+};
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function selectTicket(amount, type, desc) {
+  state.amount = amount;
+  state.type = type;
+  state.desc = desc;
+  document.getElementById('sum-type').textContent = type;
+  document.getElementById('sum-desc').textContent = desc;
+  document.getElementById('sum-total').textContent = amount.toLocaleString() + ' RWF';
+  goTo('s-checkout');
+}
+
+function goCheckout() {
+  const name  = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  if (!name || !email || !phone) { alert('Please fill in all fields.'); return; }
+  state.name  = name;
+  state.email = email;
+  state.phone = phone;
+  document.getElementById('pay-name').textContent   = name;
+  document.getElementById('pay-type').textContent   = state.type;
+  document.getElementById('pay-amount').textContent = state.amount.toLocaleString() + ' RWF';
+  goTo('s-payment');
+}
+
+function selectPay(method) {
+  state.payMethod = method;
+  ['momo','airtel','card'].forEach(m => {
+    document.getElementById('pm-' + m).classList.toggle('selected', m === method);
+  });
+  document.getElementById('momo-field').style.display = method === 'momo' ? 'block' : 'none';
+}
+
+function confirmPayment() {
+  goTo('s-location');
+}
+
+function findPickup() {
+  const area = document.getElementById('sel-area').value;
+  const result = document.getElementById('pickup-result');
+  const btn = document.getElementById('confirm-btn');
+  if (!area) { result.classList.remove('show'); btn.style.display = 'none'; return; }
+  const d = pickupData[area];
+  state.pickup = d.stop;
+  document.getElementById('pickup-name').textContent = d.stop;
+  document.getElementById('pickup-time').textContent = '⏰  Departure: ' + d.time;
+  result.classList.add('show');
+  btn.style.display = 'block';
+}
+
+function goTo_confirm_fill() {
+  document.getElementById('conf-name').textContent   = state.name;
+  document.getElementById('conf-type').textContent   = state.type + ' — ' + state.desc;
+  document.getElementById('conf-pickup').textContent = state.pickup;
+  document.getElementById('conf-amount').textContent = state.amount.toLocaleString() + ' RWF';
+  document.getElementById('conf-ref').textContent    = 'RWA-' + Math.floor(1000 + Math.random() * 9000);
+}
+
+const origGoTo = goTo;
+window.goTo = function(id) {
+  origGoTo(id);
+  if (id === 's-confirm') goTo_confirm_fill();
+};
+
+function restart() {
+  state = { amount: 0, type: '', desc: '', name: '', email: '', phone: '', payMethod: 'momo', pickup: '' };
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-email').value = '';
+  document.getElementById('inp-phone').value = '';
+  document.getElementById('inp-momo').value = '';
+  document.getElementById('sel-area').value = '';
+  document.getElementById('pickup-result').classList.remove('show');
+  document.getElementById('confirm-btn').style.display = 'none';
+  goTo('s-welcome');
+}
+</script>
+
+</body>
+</html>
